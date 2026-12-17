@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Анализ маршрута</h2>
+<h1>Анализ маршрута</h1>
+<p class="lead">Статистика фактически представленных направлений.</p>
+<div class="panel">
 <form method="post" action="/route">
   <select name="origin">
     {% for a in airports %}
@@ -40,9 +42,11 @@
 </table>
 {% endif %}
 
-<hr>
+</div>
+<div class="panel">
 <h2>Поиск пути с учётом времени</h2>
-<p>Самый ранний способ долететь, в том числе с пересадками (на пересадку минимум 60 минут).</p>
+<p>Поиск самого раннего прибытия по учебному расписанию (пересадка ≥ 60 минут).</p>
+<p class="note">В CSV нет времени вылета: оно условно вычисляется из номера рейса и дня недели. Обратные рейсы создаются для учебного графа. Это симуляция алгоритма, а не реальное расписание.</p>
 <form method="post" action="/path">
   <select name="origin">
     {% for a in airports %}
@@ -78,4 +82,5 @@
 </table>
 <p>Всего в пути: {{ path.total_text }}, пересадок: {{ path.legs|length - 1 }}</p>
 {% endif %}
+</div>
 {% endblock %}

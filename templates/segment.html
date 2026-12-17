@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Segment Tree · Flight Analytics{% endblock %}
+{% block content %}
+<h1>Дерево отрезков · Segment Tree</h1>
+<p class="lead">Рейсы упорядочены по Flight_ID. Дерево хранит суммы длительностей, запрос и изменение выполняются за O(log N).</p>
+<div class="note">Учебная симуляция: обновления действуют только в дереве до сброса или перезапуска. Исходный CSV, граф и остальные аналитические показатели не изменяются.</div>
+<div class="grid">
+  <div class="panel">
+    <h2>Сумма длительностей</h2><p class="muted">Позиции от 1 до {{ n }}; границы включаются.</p>
+    <form method="get" action="/segment" class="form-row">
+      <input type="hidden" name="run" value="true">
+      <label>Левая граница<input type="number" name="left" min="1" max="{{ n }}" value="{{ left }}" required></label>
+      <label>Правая граница<input type="number" name="right" min="1" max="{{ n }}" value="{{ right }}" required></label>
+      <button>Вычислить сумму</button>
+    </form>
+    {% if result %}
+    <div class="subtle-border"><p>{{ result.first }} — {{ result.last }} · {{ result.count }} рейсов</p>
+    <div class="metric"><span>Сумма</span><strong>{{ result.total }} мин</strong><span>Средняя: {{ "%.2f"|format(result.average) }} мин · {{ "%.4f"|format(result.ms) }} мс</span></div></div>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <h2>Изменить длительность</h2>
+    <form method="post" action="/segment/update" class="form-row">
+      <label>Flight_ID<input name="flight_id" placeholder="FLT0000001" required></label>
+      <label>Новое время, мин<input name="duration" type="number" min="1" max="10000" value="180" required></label>
+      <button>Обновить</button>
+    </form>
+    {% if updated %}<div class="success">{{ updated.flight_id }}: {{ updated.old }} → {{ updated.new }} мин (позиция {{ updated.position }}).</div>{% endif %}
+    <form method="post" action="/segment/reset"><button class="secondary">Сбросить симуляцию</button></form>
+  </div>
+</div>
+<div class="panel">
+  <h2>Эксперимент: 1000 операций</h2>
+  <p class="muted">500 изменений и 500 запросов на одинаковых копиях массива. Построение текущего дерева: {{ "%.2f"|format(build_ms) }} мс.</p>
+  <form method="get" action="/segment"><input type="hidden" name="benchmark" value="true"><button>Запустить benchmark</button></form>
+  {% if benchmark %}
+  <div class="metrics">
+    <div class="metric"><span>Наивный массив</span><strong>{{ "%.2f"|format(benchmark.naive_ms) }} мс</strong></div>
+    <div class="metric"><span>Segment Tree</span><strong>{{ "%.2f"|format(benchmark.tree_ms) }} мс</strong></div>
+    <div class="metric"><span>Построение</span><strong>{{ "%.2f"|format(benchmark.build_ms) }} мс</strong></div>
+    <div class="metric"><span>Операций</span><strong>{{ benchmark.operations }}</strong></div>
+  </div>
+  <p class="success">Суммы во всех запросах совпали. Изменения benchmark не затрагивают симуляцию.</p>
+  {% endif %}
+</div>
+{% endblock %}

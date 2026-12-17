@@ -2,27 +2,30 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Flight Analytics</title>
-  <style>
-    body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; }
-    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-    th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
-    .message { background: #fff3cd; padding: 8px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Flight Analytics{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  {% if user %}
-  <p>
-    <a href="/">Дашборд</a> |
-    <a href="/route">Анализ маршрута</a> |
-    <a href="/logout">Выйти ({{ user }})</a>
-  </p>
-  {% endif %}
-
-  {% if message %}
-  <p class="message">{{ message }}</p>
-  {% endif %}
-
-  {% block content %}{% endblock %}
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">✈</span><span>Flight Analytics<small>Аналитика авиарейсов</small></span></a>
+      {% if user %}
+      <div class="user-area"><span>{{ user }}</span><form method="post" action="/logout"><button class="secondary">Выйти</button></form></div>
+      {% endif %}
+    </div>
+    {% if user %}
+    <nav aria-label="Разделы проекта">
+      {% for url, label in [('/', 'Обзор'),('/route','Маршруты'),('/flights','HashMap'),('/segment','Segment Tree'),('/thresholds','Binary Search'),('/bootstrap','Bootstrap'),('/similar','MinHash / LSH'),('/anomalies','Аномалии')] %}
+      <a href="{{ url }}" {% if request.url.path == url or (url != '/' and request.url.path.startswith(url + '/')) %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </header>
+  <main class="{% if not user %}login-main{% endif %}">
+    {% if message %}<div class="message" role="alert">{{ message }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Flight Analytics · Индивидуальный проект · Киямова Лейла, 11-511</footer>
 </body>
 </html>

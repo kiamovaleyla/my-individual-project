@@ -1,12 +1,14 @@
 import csv
 import hashlib
 import secrets
+from pathlib import Path
+from hmac import compare_digest
 
 from models import HashTable
 
-ACCOUNTS_FILE = "accounts.csv"
+ACCOUNTS_FILE = Path(__file__).resolve().parent / "accounts.csv"
 
-# токен -> имя пользователя
+
 SESSIONS = HashTable()
 
 
@@ -25,7 +27,7 @@ def load_users():
 def check_credentials(username, password):
     users = load_users()
     if users.contains(username):
-        if users.get(username) == hash_password(password):
+        if compare_digest(users.get(username), hash_password(password)):
             return True
     return False
 

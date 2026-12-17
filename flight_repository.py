@@ -1,13 +1,16 @@
 import pandas as pd
+from pathlib import Path
 
 from models import AirlineStats
 
-DATA_PATH = "data/flights.csv"
+DATA_PATH = Path(__file__).resolve().parent / "data" / "flights.csv"
 
 
 class FlightRepository:
-    def __init__(self):
-        self.df = pd.read_csv(DATA_PATH)
+    def __init__(self, path=DATA_PATH):
+        self.df = pd.read_csv(path).sort_values("Flight_ID").reset_index(drop=True)
+        if self.df.empty:
+            raise ValueError("Датасет пуст.")
 
     def airports(self):
         airports = set(self.df["Origin_Airport"]) | set(self.df["Destination_Airport"])

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Bootstrap · Flight Analytics{% endblock %}
+{% block content %}
+<h1>Bootstrap · длительность рейса</h1>
+<p class="lead">Перевыборка с возвращением по отдельным рейсам. Рассчитываем среднюю или медианную длительность и процентильный 95% интервал.</p>
+<div class="panel">
+  <form method="get" action="/bootstrap" class="form-row">
+    <input type="hidden" name="run" value="true">
+    <label>Авиакомпания<select name="airline"><option value="">Все авиакомпании</option>{% for item in airlines %}<option {% if airline == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label>Статистика<select name="stat"><option value="mean" {% if stat == 'mean' %}selected{% endif %}>Среднее</option><option value="median" {% if stat == 'median' %}selected{% endif %}>Медиана</option></select></label>
+    <label>Повторов<input type="number" name="repeats" min="100" max="2000" value="{{ repeats }}" step="100" required></label>
+    <button>Рассчитать интервал</button>
+  </form>
+</div>
+{% if result %}
+<div class="panel">
+  <h2>Результат · {{ airline or 'все авиакомпании' }}</h2>
+  <div class="metrics">
+    <div class="metric"><span>Оценка, мин</span><strong>{{ "%.2f"|format(result.observed) }}</strong></div>
+    <div class="metric"><span>Нижняя граница, мин</span><strong>{{ "%.2f"|format(result.low) }}</strong></div>
+    <div class="metric"><span>Верхняя граница, мин</span><strong>{{ "%.2f"|format(result.high) }}</strong></div>
+    <div class="metric"><span>Размер выборки</span><strong>{{ result.n }}</strong></div>
+  </div>
+  <h3>Распределение bootstrap-оценок (мин)</h3>
+  <div class="histogram" role="img" aria-label="Гистограмма {{ result.repeats }} bootstrap-оценок">
+    {% for bar in result.histogram %}<div class="bar" style="height:{{ (bar.count / result.max_count * 100)|round(1) }}%" title="{{ '%.2f'|format(bar.left) }} – {{ '%.2f'|format(bar.right) }} мин: {{ bar.count }}"></div>{% endfor %}
+  </div>
+  <div class="hist-label"><span>{{ "%.2f"|format(result.histogram[0].left) }}</span><span>{{ "%.2f"|format(result.histogram[-1].right) }}</span></div>
+  <p class="muted">{{ result.repeats }} повторов · seed 42 · {{ "%.2f"|format(result.ms) }} мс</p>
+  <p class="note">Интервал характеризует неопределённость оценки по этой выборке при допущении независимости наблюдений. Это не диапазон длительности отдельных рейсов и не гарантия для будущих рейсов.</p>
+</div>
+{% endif %}
+{% endblock %}
