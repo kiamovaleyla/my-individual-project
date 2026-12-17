@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Binary Search · Flight Analytics{% endblock %}
+{% block content %}
+<h1>Бинарный поиск по ответу</h1>
+<p class="lead">Вместо перебора каждого возможного целого порога проверяем монотонное условие. Сложность: O(N · log R), где R — диапазон ответов.</p>
+<div class="note">Постановки из HW_1 перенесены с nycflights13 на Airline Operations Analytics Dataset. Расстояние здесь измеряется в километрах, не в милях.</div>
+{% for row in results %}
+<div class="panel">
+  <h2>{{ row.title }}</h2><p class="muted">Поле: {{ row.column }} · наблюдений: {{ row.n }}</p>
+  <div class="metrics">
+    <div class="metric"><span>Ответ X</span><strong>{{ row.answer }} {{ row.unit }}</strong></div>
+    <div class="metric"><span>check(X)</span><strong>{{ 'True' if row.passed else 'False' }}</strong></div>
+    <div class="metric"><span>check({{ row.neighbor }})</span><strong>{{ 'True' if row.neighbor_passed else 'False' }}</strong></div>
+    <div class="metric"><span>Время</span><strong>{{ "%.3f"|format(row.ms) }} мс</strong></div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

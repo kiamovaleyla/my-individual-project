@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Isolation Forest · Flight Analytics{% endblock %}
+{% block content %}
+<h1>Необычные рейсы · Isolation Forest</h1>
+<p class="lead">Сравниваем IQR каждого признака с многомерной моделью. Признаки: расстояние, длительность и расход топлива. Отменённые рейсы, дубликаты и невалидные значения исключаются.</p>
+<div class="panel">
+  <form method="get" action="/anomalies" class="form-row">
+    <input type="hidden" name="run" value="true">
+    <label>Деревьев<select name="trees">{% for v in [25,100,200] %}<option value="{{ v }}" {% if trees == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Наблюдений на дерево<select name="samples">{% for v in [64,256,512] %}<option value="{{ v }}" {% if samples == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Contamination<select name="contamination"><option value="0.01" {% if contamination == 0.01 %}selected{% endif %}>1%</option><option value="0.05" {% if contamination == 0.05 %}selected{% endif %}>5%</option></select></label>
+    <label>Показать top<input type="number" name="top" value="{{ top }}" min="1" max="50" required></label>
+    <button>Найти аномалии</button>
+  </form>
+  <p class="muted">Модель обучается при запуске, это может занять несколько секунд.</p>
+</div>
+{% if result %}
+<div class="panel">
+  <h2>Результаты на подготовленных данных</h2>
+  <div class="metrics">
+    <div class="metric"><span>Рейсов после фильтра</span><strong>{{ result.n }}</strong></div>
+    <div class="metric"><span>IQR</span><strong>{{ result.iqr }}</strong></div>
+    <div class="metric"><span>Isolation Forest (метка -1)</span><strong>{{ result.anomalies }}</strong></div>
+    <div class="metric"><span>Совпадений методов</span><strong>{{ result.both }}</strong></div>
+  </div>
+  <p class="muted">Исключено {{ result.excluded }} · fit {{ "%.2f"|format(result.fit_ms) }} мс · score {{ "%.2f"|format(result.score_ms) }} мс · порог anomaly score {{ "%.4f"|format(result.threshold) }}</p>
+  <div class="table-wrap"><table><thead><tr><th>Flight_ID</th><th>Самолёт</th><th>Расстояние, км</th><th>Длительность, мин</th><th>Расход топлива</th><th>IQR</th><th>Score ↑</th><th>Метка</th></tr></thead><tbody>
+    {% for row in result.rows %}<tr><td><a href="/flights?flight_id={{ row.Flight_ID }}">{{ row.Flight_ID }}</a></td><td>{{ row.Aircraft_Type }}</td><td>{{ "%.2f"|format(row.Flight_Distance_KM) }}</td><td>{{ row.Flight_Duration_Min }}</td><td>{{ "%.2f"|format(row.Fuel_Consumption) }}</td><td>{{ "Да" if row.iqr_flag else "Нет" }}</td><td>{{ "%.4f"|format(row.anomaly_score) }}</td><td>{{ row.label }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <h3>Медианы и одномерный IQR</h3>
+  <table><thead><tr><th>Признак</th><th>Медиана</th><th>Выбросов IQR</th></tr></thead><tbody>{% for name, median in result.medians.items() %}<tr><td>{{ name }}</td><td>{{ "%.2f"|format(median) }}</td><td>{{ result.feature_iqr[name] }}</td></tr>{% endfor %}</tbody></table>
+  <p class="note">Больший score означает более необычный рейс. Метка -1 не доказывает ошибку, опасность или нарушение. Достоверной разметки нет, поэтому precision и recall для Isolation Forest не вычисляются.</p>
+</div>
+{% endif %}
+{% endblock %}

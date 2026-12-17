@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Обзор авиарейсов</h1>
+<p class="lead">Airline Operations Analytics Dataset · анализ исходных данных</p>
+<div class="metrics">
+  <div class="metric"><span>Рейсов в наборе</span><strong>{{ "{:,}".format(overview.total_flights).replace(",", " ") }}</strong></div>
+  <div class="metric"><span>Средняя задержка прибытия</span><strong>{{ overview.avg_arrival_delay }} мин</strong></div>
+  <div class="metric"><span>Доля отмен</span><strong>{{ overview.cancel_rate }}%</strong></div>
+  <div class="metric"><span>Суммарная прибыль</span><strong>${{ overview.total_profit }} млрд</strong></div>
+</div>
+<div class="panel">
+  <h2>Алгоритмы проекта</h2>
+  <div class="algorithm-grid">
+    <a class="algorithm" href="/flights"><strong>HashMap →</strong><p>Найти рейс по ID и сравнить поиск с линейным проходом.</p></a>
+    <a class="algorithm" href="/segment"><strong>Segment Tree →</strong><p>Длительность рейсов на отрезке, корректировки и benchmark.</p></a>
+    <a class="algorithm" href="/thresholds"><strong>Binary Search →</strong><p>Порог задержки и расстояния с монотонной проверкой.</p></a>
+    <a class="algorithm" href="/bootstrap"><strong>Bootstrap →</strong><p>95% интервал среднего или медианы длительности рейса.</p></a>
+    <a class="algorithm" href="/similar"><strong>MinHash / LSH →</strong><p>Сходство наборов направлений авиакомпаний и номеров рейсов.</p></a>
+    <a class="algorithm" href="/anomalies"><strong>Isolation Forest →</strong><p>Поиск необычных комбинаций расстояния, времени и топлива.</p></a>
+    <a class="algorithm" href="/route"><strong>Маршруты →</strong><p>Статистика направления и учебный поиск пути с пересадками.</p></a>
+  </div>
+</div>
+<div class="panel">
+  <h2>Авиакомпании</h2>
+  <div class="table-wrap"><table><thead><tr>
+    <th>Авиакомпания</th><th>Рейсов</th><th>Вылет, мин</th><th>Прибытие, мин</th><th>Отмены, %</th><th>Ср. прибыль, $</th><th>Оценка</th>
+  </tr></thead><tbody>
+  {% for a in airlines %}<tr><td>{{ a.airline }}</td><td>{{ a.flights }}</td><td>{{ a.dep_delay }}</td><td>{{ a.arr_delay }}</td><td>{{ a.cancel_rate }}</td><td>{{ a.profit }}</td><td>{{ a.satisfaction }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<div class="grid">
+  <div class="panel"><h2>Задержка по погоде</h2><table><thead><tr><th>Условия</th><th>Средняя задержка, мин</th></tr></thead><tbody>
+  {% for name, value in weather.items() %}<tr><td>{{ name }}</td><td>{{ value }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="panel"><h2>Причины задержек</h2><table><thead><tr><th>Причина</th><th>Рейсов</th></tr></thead><tbody>
+  {% for name, count in reasons.items() %}<tr><td>{{ name }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+<div class="panel"><h2>Самые проблемные маршруты</h2><p class="muted">Top-5 по средней задержке прибытия, полученный с помощью Binary Heap.</p>
+<table><thead><tr><th>Маршрут</th><th>Рейсов</th><th>Средняя задержка, мин</th></tr></thead><tbody>
+{% for w in worst %}<tr><td>{{ w.route }}</td><td>{{ w.flights }}</td><td>{{ w.avg_delay }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
